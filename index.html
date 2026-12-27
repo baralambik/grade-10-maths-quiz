@@ -1,61 +1,308 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AB Sir – Grade 10 Maths Quiz</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      color: #172554;
+    }
+
+    .container {
+      max-width: 750px;
+      margin: 25px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 4px 18px #00000015;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    header h1 {
+      color: #1d4ed8;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #64748b;
+    }
+
+    .top-info {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+
+    .progress {
+      height: 9px;
+      background: #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 25px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #2563eb;
+      transition: width 0.3s;
+    }
+
+    #chapter {
+      color: #2563eb;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    #question {
+      font-size: 21px;
+      line-height: 1.5;
+      margin-bottom: 20px;
+      color: #0f172a;
+    }
+
+    .option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 14px;
+      margin: 10px 0;
+      border: 2px solid #dbeafe;
+      border-radius: 9px;
+      background: white;
+      font-size: 16px;
+      cursor: pointer;
+      color: #172554;
+    }
+
+    .option:hover:not(:disabled) {
+      background: #eff6ff;
+      border-color: #2563eb;
+    }
+
+    .option:disabled {
+      cursor: default;
+      opacity: 1;
+    }
+
+    .correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+    }
+
+    .incorrect {
+      background: #fee2e2;
+      border-color: #dc2626;
+    }
+
+    #feedback {
+      margin-top: 18px;
+      padding: 15px;
+      border-radius: 9px;
+      display: none;
+      line-height: 1.6;
+    }
+
+    .feedback-correct {
+      display: block !important;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .feedback-wrong {
+      display: block !important;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 22px;
+    }
+
+    #nextBtn, #restartBtn {
+      border: none;
+      padding: 13px 25px;
+      background: #2563eb;
+      color: white;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    #nextBtn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    #result {
+      display: none;
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    #result h2 {
+      color: #1d4ed8;
+    }
+
+    .footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+      margin-top: 25px;
+    }
+
+    @media (max-width: 500px) {
+      body {
+        padding: 10px;
+      }
+
+      .container {
+        padding: 18px;
+        margin: 10px auto;
+      }
+
+      #question {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <header>
+    <h1>AB Sir – Online Maths Quiz</h1>
+    <div class="subtitle">Grade 10 Mathematics | SEE Preparation</div>
+    <div class="subtitle">CDC Nepal Curriculum – Practice Questions</div>
+  </header>
+
+  <div id="quiz">
+
+    <div class="top-info">
+      <span id="questionCount">Question 1 / 20</span>
+      <span id="score">Score: 0</span>
+    </div>
+
+    <div class="progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="chapter"></div>
+    <div id="question"></div>
+
+    <div id="options"></div>
+
+    <div id="feedback" aria-live="polite"></div>
+
+    <div class="controls">
+      <button id="nextBtn" disabled>Next Question →</button>
+    </div>
+
+  </div>
+
+  <div id="result">
+    <h2>Quiz Completed!</h2>
+    <h1 id="finalScore"></h1>
+    <p id="message"></p>
+    <button id="restartBtn">Try Again</button>
+  </div>
+
+  <div class="footer">
+    Prepared for SEE Mathematics Practice<br>
+    © AB Sir – All Rights Reserved
+  </div>
+
+</div>
+
+<script>
 const questions = [
+
   {
     chapter: "Sets",
-    question: "If A = {2,4,6,8,10} and B = {3,6,9,12}, find n(A ∩ B).",
-    options: ["1", "2", "3", "4"],
-    answer: 1,
-    explanation: "A ∩ B = {6}. Therefore, n(A ∩ B) = 1."
+    question: "If A = {2, 4, 6, 8} and B = {3, 6, 9}, find A ∩ B.",
+    options: ["{6}", "{2, 4}", "{3, 9}", "{2, 6, 8}"],
+    answer: 0,
+    explanation: "A ∩ B contains the common elements of both sets. The only common element is 6."
   },
+
   {
     chapter: "Compound Interest",
-    question: "Find the compound amount on Rs. 10,000 at 10% per annum for 2 years.",
+    question: "Find the compound amount of Rs. 10,000 at 10% per annum for 2 years.",
     options: ["Rs. 11,000", "Rs. 12,000", "Rs. 12,100", "Rs. 12,200"],
     answer: 2,
-    explanation: "A = 10000(1.1)² = Rs. 12,100."
+    explanation: "A = P(1 + R/100)^T = 10000(1.1)^2 = Rs. 12,100."
   },
+
   {
-    chapter: "Growth and Depreciation",
-    question: "Population is 20,000 and increases by 5% annually. Find the population after 2 years.",
+    chapter: "Population Growth",
+    question: "The population of a town is 20,000. Find its population after 2 years at 5% annual growth.",
     options: ["21,000", "21,500", "22,000", "22,050"],
     answer: 3,
-    explanation: "P = 20000(1.05)² = 22,050."
+    explanation: "P = 20000(1.05)^2 = 22,050."
   },
+
   {
     chapter: "Currency",
-    question: "If 1 US dollar = Rs. 133, find the value of 250 US dollars.",
+    question: "If 1 US dollar = Rs. 133, how many Nepali rupees equal 250 US dollars?",
     options: ["Rs. 32,250", "Rs. 33,250", "Rs. 34,250", "Rs. 35,250"],
     answer: 1,
     explanation: "250 × 133 = Rs. 33,250."
   },
+
   {
-    chapter: "Area and Volume",
-    question: "Find the volume of a cylinder of radius 7 cm and height 10 cm. Use π = 22/7.",
-    options: ["1,440 cm³", "1,540 cm³", "1,640 cm³", "1,740 cm³"],
+    chapter: "Mensuration",
+    question: "Find the volume of a cylinder with radius 7 cm and height 10 cm. Take π = 22/7.",
+    options: ["440 cm³", "1540 cm³", "1440 cm³", "1640 cm³"],
     answer: 1,
-    explanation: "V = πr²h = 22/7 × 7² × 10 = 1,540 cm³."
+    explanation: "Volume = πr²h = (22/7) × 7 × 7 × 10 = 1540 cm³."
   },
+
   {
-    chapter: "Sequence and Series",
-    question: "Find the 10th term of 3, 7, 11, 15, ...",
+    chapter: "Sequence",
+    question: "Find the 10th term of the arithmetic sequence 3, 7, 11, 15, ...",
     options: ["35", "37", "39", "41"],
     answer: 2,
-    explanation: "a₁₀ = 3 + (10 - 1) × 4 = 39."
+    explanation: "a = 3, d = 4. T₁₀ = a + 9d = 3 + 36 = 39."
   },
+
   {
     chapter: "Quadratic Equation",
-    question: "Find the roots of x² - 5x + 6 = 0.",
-    options: ["1 and 6", "2 and 3", "-2 and -3", "2 and -3"],
+    question: "Find the roots of x² − 5x + 6 = 0.",
+    options: ["1 and 6", "2 and 3", "−2 and −3", "3 and 4"],
     answer: 1,
-    explanation: "(x - 2)(x - 3) = 0. Roots are 2 and 3."
+    explanation: "x² − 5x + 6 = (x − 2)(x − 3) = 0. Therefore, x = 2 or 3."
   },
+
   {
     chapter: "Algebraic Fraction",
-    question: "Simplify (x² - 9)/(x² - 3x), where x ≠ 0, 3.",
-    options: ["(x - 3)/x", "(x + 3)/x", "x/(x + 3)", "(x + 3)/(x - 3)"],
+    question: "Simplify (x² − 9)/(x² − 3x), where x ≠ 0, 3.",
+    options: ["(x − 3)/x", "(x + 3)/x", "x/(x + 3)", "x + 3"],
     answer: 1,
-    explanation: "Factorizing gives [(x - 3)(x + 3)]/[x(x - 3)] = (x + 3)/x."
+    explanation: "(x² − 9)/(x² − 3x) = (x − 3)(x + 3)/[x(x − 3)] = (x + 3)/x."
   },
+
   {
     chapter: "Indices",
     question: "Simplify 2³ × 2⁻⁵.",
@@ -63,13 +310,15 @@ const questions = [
     answer: 2,
     explanation: "2³ × 2⁻⁵ = 2⁻² = 1/4."
   },
+
   {
-    chapter: "Similar Triangles",
-    question: "Two similar triangles have corresponding sides in the ratio 3:6. If the smaller side is 5 cm, find the larger side.",
+    chapter: "Similarity",
+    question: "Two similar triangles have corresponding sides in the ratio 3:6. If a smaller side is 5 cm, find the corresponding larger side.",
     options: ["7 cm", "8 cm", "10 cm", "12 cm"],
     answer: 2,
     explanation: "Scale factor = 6/3 = 2. Larger side = 5 × 2 = 10 cm."
   },
+
   {
     chapter: "Parallelogram",
     question: "Which statement is true about the diagonals of a parallelogram?",
@@ -77,23 +326,25 @@ const questions = [
       "They are always equal.",
       "They bisect each other.",
       "They are always perpendicular.",
-      "They always bisect the angles."
+      "They never intersect."
     ],
     answer: 1,
-    explanation: "The diagonals of every parallelogram bisect each other."
+    explanation: "The diagonals of a parallelogram bisect each other."
   },
+
   {
     chapter: "Geometrical Construction",
-    question: "Which instruments are used to construct an angle bisector?",
+    question: "Which instruments are commonly used to construct an angle bisector?",
     options: [
       "Compass and ruler",
       "Protractor only",
-      "Divider only",
-      "Set square only"
+      "Set square only",
+      "Divider only"
     ],
     answer: 0,
-    explanation: "A compass and ruler are used in the standard angle-bisector construction."
+    explanation: "A compass and an unmarked ruler are used to construct an angle bisector."
   },
+
   {
     chapter: "Circle",
     question: "What is the angle in a semicircle?",
@@ -101,58 +352,214 @@ const questions = [
     answer: 2,
     explanation: "The angle subtended by a diameter at the circumference is 90°."
   },
+
   {
     chapter: "Statistics",
-    question: "Find the arithmetic mean of 2, 4, 6 and 8.",
+    question: "Find the mean of 2, 4, 6 and 8.",
     options: ["4", "5", "6", "7"],
     answer: 1,
-    explanation: "Mean = (2 + 4 + 6 + 8)/4 = 5."
+    explanation: "Mean = (2 + 4 + 6 + 8)/4 = 20/4 = 5."
   },
+
   {
     chapter: "Probability",
     question: "A fair die is thrown once. Find the probability of getting an even number.",
     options: ["1/6", "1/3", "1/2", "2/3"],
     answer: 2,
-    explanation: "Even outcomes are 2, 4 and 6. Probability = 3/6 = 1/2."
+    explanation: "Even outcomes are 2, 4, 6. Probability = 3/6 = 1/2."
   },
+
   {
     chapter: "Trigonometry",
     question: "Find the value of sin 30°.",
-    options: ["0", "1/2", "√3/2", "1"],
+    options: ["1", "1/2", "√3/2", "0"],
     answer: 1,
-    explanation: "sin 30° = 1/2."
+    explanation: "The standard trigonometric value is sin 30° = 1/2."
   },
+
   {
-    chapter: "Sequence and Series",
-    question: "Find the sum of the first 10 terms of 3, 7, 11, 15, ...",
+    chapter: "Sequence",
+    question: "Find the sum of the first 10 terms of the sequence 3, 7, 11, 15, ...",
     options: ["190", "200", "210", "220"],
     answer: 2,
-    explanation: "S₁₀ = 10/2 × [2(3) + 9(4)] = 210."
+    explanation: "S₁₀ = 10/2 [2(3) + 9(4)] = 5 × 42 = 210."
   },
+
   {
     chapter: "Quadratic Equation",
-    question: "If α and β are roots of x² - 7x + 12 = 0, find α + β.",
-    options: ["5", "7", "12", "-12"],
+    question: "Find the sum of the roots of x² − 7x + 12 = 0.",
+    options: ["5", "7", "12", "−7"],
     answer: 1,
-    explanation: "Sum of roots = -b/a = 7."
+    explanation: "For ax² + bx + c = 0, sum of roots = −b/a = 7."
   },
+
   {
-    chapter: "Area and Volume",
-    question: "Find the area of a trapezium with parallel sides a and b and height h.",
-    options: [
-      "a × h",
-      "½(a + b)h",
-      "2(a + b)h",
-      "abh"
-    ],
+    chapter: "Mensuration",
+    question: "What is the formula for the area of a trapezium with parallel sides a and b and height h?",
+    options: ["(a + b)h", "½(a + b)h", "ab h", "½ab"],
     answer: 1,
-    explanation: "Area = 1/2 × (sum of parallel sides) × height."
+    explanation: "Area of trapezium = 1/2 × sum of parallel sides × height."
   },
+
   {
     chapter: "Trigonometry",
-    question: "If tan θ = 1/√3 and θ is acute, find θ.",
+    question: "If tan θ = 1/√3 and θ is an acute angle, find θ.",
     options: ["30°", "45°", "60°", "90°"],
     answer: 0,
-    explanation: "tan 30° = 1/√3. Therefore, θ = 30°."
+    explanation: "Since tan 30° = 1/√3, θ = 30°."
   }
+
 ];
+
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+const questionElement = document.getElementById("question");
+const optionsElement = document.getElementById("options");
+const chapterElement = document.getElementById("chapter");
+const feedbackElement = document.getElementById("feedback");
+const nextButton = document.getElementById("nextBtn");
+
+function showQuestion() {
+  answered = false;
+
+  const q = questions[currentQuestion];
+
+  document.getElementById("questionCount").textContent =
+    `Question ${currentQuestion + 1} / ${questions.length}`;
+
+  document.getElementById("score").textContent = `Score: ${score}`;
+
+  document.getElementById("progressBar").style.width =
+    `${(currentQuestion / questions.length) * 100}%`;
+
+  chapterElement.textContent = "Chapter: " + q.chapter;
+  questionElement.textContent = q.question;
+
+  optionsElement.innerHTML = "";
+  feedbackElement.textContent = "";
+  feedbackElement.className = "";
+  feedbackElement.style.display = "none";
+
+  q.options.forEach((option, index) => {
+    const button = document.createElement("button");
+
+    button.className = "option";
+    button.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+
+    button.addEventListener("click", () => checkAnswer(index));
+
+    optionsElement.appendChild(button);
+  });
+
+  nextButton.disabled = true;
+
+  nextButton.textContent =
+    currentQuestion === questions.length - 1
+      ? "Show Result"
+      : "Next Question →";
+}
+
+function checkAnswer(selectedIndex) {
+  if (answered) return;
+
+  answered = true;
+
+  const q = questions[currentQuestion];
+  const optionButtons = optionsElement.querySelectorAll(".option");
+
+  optionButtons.forEach((button, index) => {
+    button.disabled = true;
+
+    if (index === q.answer) {
+      button.classList.add("correct");
+    }
+
+    if (index === selectedIndex && selectedIndex !== q.answer) {
+      button.classList.add("incorrect");
+    }
+  });
+
+  if (selectedIndex === q.answer) {
+    score++;
+
+    feedbackElement.textContent =
+      "Correct! ✓ " + q.explanation;
+
+    feedbackElement.className = "feedback-correct";
+
+  } else {
+    feedbackElement.textContent =
+      "Incorrect! Correct answer: " +
+      q.options[q.answer] +
+      ". " + q.explanation;
+
+    feedbackElement.className = "feedback-wrong";
+  }
+
+  feedbackElement.style.display = "block";
+
+  document.getElementById("score").textContent = `Score: ${score}`;
+
+  nextButton.disabled = false;
+}
+
+function nextQuestion() {
+  if (!answered) return;
+
+  currentQuestion++;
+
+  if (currentQuestion < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("result").style.display = "block";
+
+  document.getElementById("progressBar").style.width = "100%";
+
+  document.getElementById("finalScore").textContent =
+    `${score} / ${questions.length}`;
+
+  const percentage = (score / questions.length) * 100;
+
+  let message = "";
+
+  if (percentage >= 80) {
+    message = "Excellent! Keep up the good work.";
+  } else if (percentage >= 60) {
+    message = "Very good! Keep practising.";
+  } else if (percentage >= 40) {
+    message = "Good effort! More practice will help.";
+  } else {
+    message = "Keep learning and try again!";
+  }
+
+  document.getElementById("message").textContent = message;
+}
+
+function restartQuiz() {
+  currentQuestion = 0;
+  score = 0;
+
+  document.getElementById("quiz").style.display = "block";
+  document.getElementById("result").style.display = "none";
+
+  showQuestion();
+}
+
+nextButton.addEventListener("click", nextQuestion);
+document.getElementById("restartBtn").addEventListener("click", restartQuiz);
+
+// Start the quiz
+showQuestion();
+
+</script>
+
+</body>
+</html>
