@@ -1,0 +1,157 @@
+from pathlib import Path
+html = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AB Sir | Maths Quiz – Written Round</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;background:#eef3f9;color:#172554;font-family:Arial,sans-serif}
+.wrap{max-width:850px;margin:20px auto;background:#fff;padding:24px;border-radius:16px;box-shadow:0 5px 22px #10204018}
+header{text-align:center;border-bottom:1px solid #e2e8f0;padding-bottom:16px;margin-bottom:20px}
+h1{color:#1d4ed8;margin:0 0 8px}.muted{color:#64748b}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:bold;margin:12px 0}
+.track{height:9px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:12px 0 22px}.bar{height:100%;width:0;background:#2563eb}
+.tag{color:#1d4ed8;font-weight:bold;margin-bottom:10px}
+#qtext{font-size:21px;line-height:1.55;margin:8px 0 20px;color:#0f172a}
+.opt{display:block;width:100%;text-align:left;padding:13px 15px;margin:10px 0;border:2px solid #dbeafe;border-radius:10px;background:white;color:#172554;font-size:16px;cursor:pointer}
+.opt:hover:not(:disabled){background:#eff6ff;border-color:#2563eb}.opt:disabled{opacity:1;cursor:default}
+.correct{background:#dcfce7!important;border-color:#16a34a!important}.wrong{background:#fee2e2!important;border-color:#dc2626!important}
+#feedback{display:none;padding:14px;border-radius:10px;line-height:1.55;margin-top:16px}.good{display:block!important;background:#dcfce7;color:#166534}.bad{display:block!important;background:#fee2e2;color:#991b1b}
+.controls{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+button.action{border:0;border-radius:9px;padding:12px 20px;background:#2563eb;color:#fff;font-size:16px;cursor:pointer}
+button.action:disabled{background:#94a3b8;cursor:not-allowed}
+#shortAnswer{display:none;width:100%;padding:12px;border:2px solid #cbd5e1;border-radius:9px;font-size:17px}
+#result{display:none;text-align:center;padding:20px}#result h2{color:#1d4ed8}
+.note{font-size:13px;color:#64748b;margin-top:22px;text-align:center}
+@media(max-width:520px){.wrap{padding:17px;margin:4px auto}#qtext{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>AB Sir – Online Maths Quiz</h1>
+<div><b>Written Round</b> | Grade 10 Mathematics</div>
+<div class="muted">Practice questions adapted from the uploaded question paper</div>
+</header>
+<div id="quiz">
+<div class="top"><span id="count"></span><span id="score">Score: 0</span></div>
+<div class="track"><div class="bar" id="bar"></div></div>
+<div class="tag" id="tag"></div>
+<div id="qtext"></div>
+<div id="options"></div>
+<input id="shortAnswer" type="text" placeholder="Type your answer here">
+<div id="feedback" aria-live="polite"></div>
+<div class="controls">
+<button class="action" id="check" style="display:none">Check Answer</button>
+<button class="action" id="next" disabled>Next Question →</button>
+</div>
+</div>
+<div id="result">
+<h2>Quiz Completed!</h2><h1 id="final"></h1><p id="remark"></p>
+<button class="action" onclick="restart()">Try Again</button>
+</div>
+<div class="note">Prepared for Mathematics practice | AB Sir</div>
+</div>
+<script>
+const questions = [
+{n:1,chapter:"Quadratic Equation",q:"Which quadratic equation has sum of roots −5 and product 6?",o:["x² − 5x + 6 = 0","x² − 5x − 6 = 0","x² + 5x + 6 = 0","x² + 5x − 6 = 0"],a:2,e:"For x² + bx + c = 0, sum = −b and product = c. Thus x² + 5x + 6 = 0."},
+{n:2,chapter:"Circle",q:"A chord of length 8 cm is 3 cm from the centre of a circle. Find the length of the perpendicular from the chord's midpoint to the circumference on the side away from the centre.",o:["5 cm","2 cm","3 cm","10 cm"],a:1,e:"Half-chord = 4 cm. Radius = √(3² + 4²) = 5 cm. Required length = 5 − 3 = 2 cm."},
+{n:3,chapter:"Simultaneous Equations",q:"Solve: 2x + y = 7 and x − 2y = 1.",o:["x = 3, y = 1","x = 1, y = 3","x = −3, y = −1","x = −1, y = −3"],a:0,e:"Substitution gives x = 3 and y = 1."},
+{n:4,chapter:"Trigonometry",q:"Find sin θ if cos θ = 5/13 and θ is acute.",o:["5/12","12/13","4/5","12/5"],a:1,e:"Using sin²θ + cos²θ = 1, sin θ = √(1 − 25/169) = 12/13."},
+{n:5,chapter:"Probability",q:"Which of the following cannot be the probability of an event?",o:["1.5","3/5","0.5","25%"],a:0,e:"Probability must lie between 0 and 1 inclusive."},
+{n:6,chapter:"Coordinate Geometry",q:"If the ordinate of a point is positive and its abscissa is negative, in which quadrant does it lie?",o:["I","II","III","IV"],a:1,e:"Negative x-coordinate and positive y-coordinate indicate Quadrant II."},
+{n:7,chapter:"Geometry",q:"If all vertices of a triangle have integer coordinates, which type of triangle is impossible?",o:["Scalene","Isosceles","Equilateral","Right-angled"],a:2,e:"A non-degenerate equilateral triangle cannot have all three vertices at integer lattice coordinates."},
+{n:8,chapter:"Compound Interest",q:"What is the compound amount of principal P for R years at T% per annum, compounded annually?",o:["P(1 + R/100)^T","P(1 − R/100)^T","P(1 + T/100)^R","None of these"],a:2,e:"Annual compound amount A = P(1 + T/100)^R."},
+{n:9,chapter:"Compound Interest",q:"The difference between compound interest and simple interest for 2 years at 10% p.a. is Rs. 100. Find the principal.",o:["Rs. 1,000","Rs. 2,000","Rs. 10,000","Rs. 20,000"],a:2,e:"For 2 years, difference = P(R/100)². So 100 = P(0.1)² and P = Rs. 10,000."},
+{n:10,chapter:"Equation of Circle",q:"A circle has centre (3, −2) and passes through (7, −2). Find its equation.",o:["(x−3)² + (y+2)² = 16","(x−3)² + (y+2)² = 25","(x+3)² + (y−2)² = 25","(x−7)² + (y+2)² = 16"],a:0,e:"Radius = 4. Hence (x−3)² + (y+2)² = 4²."},
+{n:11,chapter:"Polynomial",q:"Find the sum of the roots of x³ − 6x² + 11x − 6 = 0.",o:["6","11","5","3"],a:0,e:"For a cubic ax³ + bx² + …, sum of roots = −b/a = 6."},
+{n:12,chapter:"Statistics",q:"Which of the following is known as a positional average?",o:["Mean","Median","Mode","Quartiles"],a:1,e:"Median is a positional measure of central tendency."},
+{n:13,chapter:"Word Problems",q:"There are cows and birds in a field. There are 12 heads and 40 legs altogether. How many birds are there?",o:["8","4","20","6"],a:1,e:"Let cows = c and birds = b. c+b=12 and 4c+2b=40. Solving gives b=4."},
+{n:14,chapter:"Percentage",q:"Petrol cost Rs. 147 last year and Rs. 140 this year. By what percentage is it cheaper this year?",o:["4.76% expensive","4.76% cheaper","5% cheaper","5% expensive"],a:1,e:"Decrease = 7. Percentage decrease = (7/147)×100 ≈ 4.76%."},
+{n:15,chapter:"Growth Rate",q:"Which annual rate is approximately equivalent to successive annual increases of 5%, 6% and 7% over three years?",o:["6%","5.9%","6.1%","5.09%"],a:0,e:"Equivalent annual rate = [(1.05×1.06×1.07)^(1/3) − 1]×100 ≈ 5.99%, or about 6%."},
+{n:16,chapter:"Mensuration",q:"Which formula gives the base area of a cylinder in terms of its total surface area (TSA) and curved surface area (CSA)?",o:["(TSA − CSA)/2","(TSA + CSA)/2","TSA × CSA/2","None of these"],a:0,e:"TSA = CSA + 2 × base area. Therefore base area = (TSA − CSA)/2."},
+{n:17,chapter:"Measurement",q:"How many Kattha are equal to 1 Bigha?",o:["13","20","0.05","10"],a:1,e:"1 Bigha = 20 Kattha."},
+{n:18,chapter:"Coordinate Geometry",q:"Find the area of the triangle with vertices (2,2), (2,−2) and (5,−2).",o:["15 sq. units","12 sq. units","6 sq. units","3 sq. units"],a:2,e:"The perpendicular sides are 4 and 3 units. Area = ½×4×3 = 6 square units."},
+{n:19,chapter:"Statistics",q:"The mean and standard deviation of 10 numbers are 23 and 7. If 3 is added to every number, what are the new mean and standard deviation?",o:["23 and 10","26 and 10","26 and 7","23 and 7"],a:2,e:"Adding 3 increases the mean by 3 but does not change standard deviation."},
+{n:20,chapter:"Probability",q:"A can solve a problem with probability 2/5 and B with probability 1/5. Assuming independence, what is the probability that at least one solves it?",o:["3/5","2/25","3/10","13/25"],a:3,e:"P(at least one) = 1 − (3/5)(4/5) = 13/25."},
+{n:21,chapter:"Statistics",q:"Shoe sizes of 10 students are 2, 3, 3, 3, 3, 4, 4, 5, 6, 7. Which average is most suitable to represent the group?",o:["3.5","4","5","3"],a:3,e:"The mode is 3, the most frequently occurring shoe size."},
+{n:22,chapter:"Factors",q:"How many positive factors does 2000 have?",o:["10","15","20","25"],a:2,e:"2000 = 2³×5³? Correction: 2000 = 2⁴×5³. Number of factors = (4+1)(3+1) = 20."},
+{n:23,chapter:"Combinations",q:"Five points lie on the circumference of a circle. How many different triangles can be formed using these points?",o:["5","10","15","20"],a:1,e:"Choose any 3 of 5 points: ⁵C₃ = 10."},
+{n:24,chapter:"Circle",q:"A chord is at distance d from the centre of a circle of radius r. What is its length L?",o:["2√(r² − d²)","√(r² − d²)","2d","d²"],a:0,e:"Half-chord = √(r² − d²), so L = 2√(r² − d²)."},
+{n:25,chapter:"Work and Time",q:"7 men complete a job in 4 days. How many days will 14 men take to complete half the job, working the same hours per day?",o:["8 days","4 days","2 days","1 day"],a:3,e:"Whole job = 7×4 = 28 man-days. Half job = 14 man-days. 14 men need 1 day."},
+{n:26,chapter:"Polygon",q:"Find the sum of the interior angles of a regular heptagon.",o:["720°","900°","1080°","360°"],a:1,e:"Sum = (n−2)×180° = (7−2)×180° = 900°."},
+{n:27,chapter:"Mensuration",q:"A sphere of radius x cm is cut into two equal hemispheres. What is the total surface area of both pieces together?",o:["3πx²","4πx²","5πx²","6πx²"],a:3,e:"Both curved surfaces total 4πx² and the two flat circular faces total 2πx². Total = 6πx²."},
+{n:28,chapter:"Mensuration",q:"An equilateral triangle has area √3 cm². Find its perimeter.",o:["3 cm","6 cm","9 cm","12 cm"],a:1,e:"(√3/4)a² = √3 gives a=2 cm. Perimeter = 6 cm."},
+{n:29,chapter:"Roman Numerals",q:"Find the product of CV and VIII.",o:["CVVIII","DCCCXXXX","DCCCXL","DCCCLX"],a:2,e:"CV = 105 and VIII = 8. Product = 840 = DCCCXL."},
+{n:30,chapter:"Number System",q:"How many prime numbers are between 2 and 50?",o:["14","15","16","17"],a:0,e:"The primes strictly between 2 and 50 are 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43 and 47: 14 numbers."},
+{n:31,chapter:"HCF and LCM",q:"What is the ratio of the LCM to the HCF of the least composite number and the least prime number?",o:["1:2","2:1","1:1","1:3"],a:1,e:"The numbers are 4 and 2. LCM=4 and HCF=2, so the ratio is 2:1."},
+{n:32,chapter:"Pythagoras Theorem",q:"A girl walks 200 m east and then 150 m north. How far is she from her starting point?",o:["350 m","250 m","300 m","225 m"],a:1,e:"Distance = √(200²+150²) = 250 m."},
+{n:33,chapter:"Trigonometry",q:"If sin θ = x and sec θ = y, find tan θ.",o:["1/(xy)","x/y","y/x","xy"],a:3,e:"cos θ = 1/y. Therefore tan θ = sin θ/cos θ = xy."},
+{n:35,chapter:"Geometry",q:"Find the altitude of an equilateral triangle of side 8 cm.",o:["2√3 cm","3√3 cm","4√3 cm","5√3 cm"],a:2,e:"Altitude = (√3/2)×8 = 4√3 cm."},
+{n:36,chapter:"Trigonometry",q:"If sin θ + cos θ = √2, find tan θ + cot θ (for an acute angle).",o:["1","2","3","4"],a:1,e:"The condition gives θ=45°. Thus tan θ + cot θ = 1+1 = 2."},
+{n:37,chapter:"Circle",q:"PA and PB are tangents to a circle with centre O. If ∠APB = 50°, find ∠OAB.",o:["25°","30°","40°","50°"],a:0,e:"OA and OB are perpendicular to the tangents. ∠AOB=180°−50°=130°. Base angle OAB=(180°−130°)/2=25°."},
+{n:38,chapter:"Mensuration",q:"A wheel of radius 0.25 m rolls a distance of 11 km. Approximately how many revolutions does it make, rounded to the nearest hundred?",o:["2800","4000","5500","7000"],a:3,e:"Revolutions = 11000/(2π×0.25) ≈ 7003, which rounds to 7000."},
+{n:39,chapter:"Algebra",q:"A person earns $x per day and spends $y per week. What are the savings for 2 weeks?",o:["2x + 14y","14x − 2y","4x + 2y","2x − 14y"],a:1,e:"Two weeks' income = 14x and expenditure = 2y. Savings = 14x−2y."},
+{n:40,chapter:"Quadratic Equation",q:"Find the product of the roots of 9x² − 12x + 4 = 0.",o:["1","4/9","−4/9","4/3"],a:1,e:"Product of roots = c/a = 4/9."},
+{n:41,chapter:"Rhombus",q:"A rhombus has side 45 cm and one diagonal 54 cm. Find the other diagonal.",o:["72 cm","74 cm","76 cm","77 cm"],a:0,e:"Half-diagonals and a side form a right triangle: other half = √(45²−27²)=36. Other diagonal =72 cm."},
+{n:42,chapter:"Pair of Straight Lines",q:"Find k if 9x + ky − 3 = 0 and −3x − 2y + 1 = 0 represent coincident lines.",o:["6","−6","5","4"],a:0,e:"For coincident lines, 9/(−3) = k/(−2) = (−3)/1. Hence k=6."},
+{n:43,chapter:"Trigonometry",q:"If √3 cot²θ − 4cotθ + √3 = 0, find tan²θ + cot²θ.",o:["10/3","3/10","6/7","7/6"],a:0,e:"Let t=cotθ. The quadratic gives t=√3 or 1/√3. Thus t²+1/t²=3+1/3=10/3."},
+{n:45,chapter:"Polygon",q:"How many diagonals does a regular heptagon have?",o:["9","11","13","14"],a:3,e:"Number of diagonals = n(n−3)/2 = 7×4/2 = 14."},
+{n:46,chapter:"Mensuration",q:"A cube has surface area S and volume V. What is the volume of a cube whose surface area is 7S?",o:["7V","7√7 V","√7 V","49V"],a:1,e:"Surface area scales by 7, so side length scales by √7. Volume scales by (√7)³ = 7√7."},
+{n:47,chapter:"Probability – Short Answer",q:"What is the probability of getting at least 2 heads when 3 coins are tossed together?",type:"short",a:["1/2","0.5"],e:"Outcomes with at least 2 heads: HHT, HTH, THH, HHH. Probability = 4/8 = 1/2."},
+{n:48,chapter:"Mensuration – Short Answer",q:"A square contains four identical circles of radius r arranged in two rows, each touching its neighbours and the square. Write the formula for the shaded area outside the circles.",type:"short",a:["4r²(4−π)","16r²-4πr²","16r^2-4*pi*r^2"],e:"The square side is 4r. Shaded area = (4r)² − 4πr² = 4r²(4−π)."},
+{n:49,chapter:"Statistics – Short Answer",q:"Find the mode of the data: 1, 1, 2, 2, 3.",type:"short",a:["1 and 2","1,2","bimodal"],e:"Both 1 and 2 occur twice. The data are bimodal; modes are 1 and 2."},
+{n:50,chapter:"Similarity – Short Answer",q:"A girl of height z stands y metres from a mirror. The mirror is x metres from a tree. Express the height of the tree in terms of x, y and z.",type:"short",a:["xz/y","x*z/y"],e:"By similar triangles, tree height/x = z/y. Therefore tree height = xz/y."}
+];
+
+let index=0, score=0, locked=false;
+const $=id=>document.getElementById(id);
+function render(){
+ const q=questions[index]; locked=false;
+ $("count").textContent=`Question ${q.n} / ${questions.length}`;
+ $("score").textContent=`Score: ${score}`;
+ $("bar").style.width=(index/questions.length*100)+"%";
+ $("tag").textContent=q.chapter;
+ $("qtext").textContent=q.q;
+ $("options").innerHTML=""; $("feedback").className=""; $("feedback").style.display="none"; $("feedback").textContent="";
+ $("shortAnswer").style.display=q.type==="short"?"block":"none"; $("shortAnswer").value="";
+ $("check").style.display=q.type==="short"?"inline-block":"none";
+ $("next").disabled=true; $("next").textContent=index===questions.length-1?"Finish Quiz":"Next Question →";
+ if(q.type!=="short"){
+   q.o.forEach((v,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>choose(i);$("options").appendChild(b);});
+ }
+}
+function showFeedback(ok,q,detail){
+ $("feedback").className=ok?"good":"bad"; $("feedback").style.display="block";
+ $("feedback").textContent=(ok?"Correct! ":"Please review. ")+detail+" "+q.e;
+ $("next").disabled=false;
+ $("score").textContent=`Score: ${score}`;
+}
+function choose(i){
+ if(locked)return;locked=true;const q=questions[index];const buttons=$("options").querySelectorAll("button");
+ buttons.forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add("correct");if(j===i&&i!==q.a)b.classList.add("wrong");});
+ const ok=i===q.a;if(ok)score++;showFeedback(ok,q,ok?"":"Correct answer: "+q.o[q.a]+".");
+}
+function normalize(s){return s.toLowerCase().replace(/\s/g,"").replace(/[²]/g,"^2").replace(/π/g,"pi").replace(/[()]/g,"");}
+$("check").onclick=()=>{
+ if(locked)return;const q=questions[index];const val=normalize($("shortAnswer").value);
+ if(!val){$("feedback").className="bad";$("feedback").style.display="block";$("feedback").textContent="Please enter an answer first.";return;}
+ const ok=q.a.some(a=>normalize(a)===val);
+ locked=true;if(ok)score++;showFeedback(ok,q,ok?"":"Suggested answer: "+q.a[0]+".");
+};
+$("next").onclick=()=>{if(!locked)return;index++;if(index<questions.length)render();else finish();};
+function finish(){
+ $("quiz").style.display="none";$("result").style.display="block";$("bar").style.width="100%";
+ $("final").textContent=`${score} / ${questions.length}`;
+ const p=score/questions.length*100;
+ $("remark").textContent=p>=80?"Excellent work!":p>=60?"Very good. Keep practising.":p>=40?"Good effort. Keep learning.":"Keep practising and try again.";
+}
+function restart(){index=0;score=0;$("quiz").style.display="block";$("result").style.display="none";render();}
+render();
+</script>
+</body>
+</html>'''
+path = Path("/mnt/data/written-round.html")
+path.write_text(html, encoding="utf-8")
+print(f"Created {path} ({path.stat().st_size:,} bytes)")
